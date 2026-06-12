@@ -153,3 +153,37 @@ Response:
   "upserted": 10000
 }
 ```
+
+## Performance testing
+
+To evaluate import and upsert performance, a dataset generator script is available in the tests/ directory.
+
+The script generates realistic contact datasets with configurable email reuse rates to simulate duplicate detection and upsert scenarios.
+
+Generated files:
+
+| File	          | Records	 | Purpose                                     |
+|----------------|----------|---------------------------------------------|
+| test_10k.json  | 10,000   | 	Small-scale testing                        |
+| test_50k.json  | 50,000   | 	Medium-scale testing                       |
+| test_500k.json | 500,000  | 	Large-scale performance and stress testing |
+ 
+### Duplicate simulation
+
+The generated datasets intentionally reuse a percentage of emails across files:
+
+test_50k.json reuses approximately 2% of emails from test_10k.json
+test_500k.json reuses approximately 0.5% of emails from test_50k.json
+
+This allows validation of:
+
+- Upsert behavior
+- Duplicate email detection
+- Conflict handling
+- Import performance under realistic conditions
+
+
+example import test:
+```sh
+curl -X POST http://localhost:8000/import -H "Content-Type: application/json" --data-binary @test_500k.json
+```

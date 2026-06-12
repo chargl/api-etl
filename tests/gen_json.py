@@ -25,7 +25,7 @@ def gen(num_records, reused_emails=None, reuse_rate=0.01):
 
     base_time = datetime(2026, 5, 1, 10, 0, 0)
 
-    crm_numbers = random.sample(range(1, 500000), num_records)
+    crm_numbers = random.sample(range(1, num_records * 2), num_records)
 
     records = []
 
