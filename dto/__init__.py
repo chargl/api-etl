@@ -1,0 +1,3 @@
+from dto.contact_dto import ContactDTO
+from dto.contact_query_dto import ContactQueryDTO
+from dto.contact_search_query_dto import ContactSearchQueryDTO

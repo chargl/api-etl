@@ -1,0 +1,7 @@
+Flask
+Flask-Pydantic
+pydantic[email]
+Flask-Migrate
+Flask-SQLAlchemy
+psycopg2-binary
+gunicorn

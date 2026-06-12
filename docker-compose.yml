@@ -1,0 +1,57 @@
+services:
+  db:
+    image: postgres:18-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: database
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_SERVER: db
+      DATABASE_PORT: 5432
+      DATABASE_DB: database
+      DATABASE_USER: user
+      DATABASE_PASSWORD: password
+      LOG_LEVEL: DEBUG
+      CHUNK_SIZE: 1000
+      FLASK_APP: app:app
+    volumes:
+      - ./:/app
+    command: sh -c "flask db upgrade && gunicorn app:app --bind 0.0.0.0:8000 --timeout 120"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f -s -m 5 http://localhost:8000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  adminer:
+    image: msav/adminer-autologin
+    ports:
+      - "8080:8080"
+    # depends_on:
+    #   db:
+    #     condition: service_healthy
+    environment:
+      ADMINER_DRIVER: pgsql
+      ADMINER_SERVER: db
+      ADMINER_USERNAME: user
+      ADMINER_PASSWORD: password
+
+volumes:
+  postgres_data:
